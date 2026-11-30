@@ -49,3 +49,4 @@ next-env.d.ts
 /3d/**/*.blend
 /3d/**/*.blend1
 /3d/**/renders/
+/3d/**/__pycache__/

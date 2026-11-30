@@ -48,7 +48,9 @@ describe("portfolio content configuration", () => {
     expect(navigation.map((item) => item.label)).toEqual([
       "Work",
       "AI Ads",
-      "3D animation",
+      "Animation",
+      "3D",
+      "Game UI",
       "Open source",
     ]);
     expect(siteConfig.resumeUrl).toMatch(/\.pdf$/);
@@ -57,7 +59,9 @@ describe("portfolio content configuration", () => {
     expect(spanishNavigation.map((item) => item.label)).toEqual([
       "Proyectos",
       "Anuncios IA",
-      "Animación 3D",
+      "Animación",
+      "3D",
+      "UI de juego",
       "Código abierto",
     ]);
   });

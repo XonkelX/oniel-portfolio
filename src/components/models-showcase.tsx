@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  type CSSProperties,
   useCallback,
   useEffect,
   useRef,
@@ -17,9 +18,13 @@ type ModelsCopy = ReturnType<typeof homeCopy>["models"];
 type ModelViewerElement = HTMLElement & {
   animationName: string | null;
   currentTime: number;
+  variantName: string | null;
   play: (options?: { repetitions?: number }) => void;
   pause: () => void;
 };
+
+/** A material variant stored in the glb (KHR_materials_variants) and the swatch shown for it. */
+type Variant = { name: string; swatch: string };
 
 type View = {
   /** "three" models get their own three.js stage instead of model-viewer. */
@@ -29,37 +34,57 @@ type View = {
   max?: string;
   /** Narrow field of view flattens perspective toward an isometric look. */
   fov?: string;
-  /** The near-black controller needs more light under model-viewer's neutral environment. */
+  /** Per-model exposure under model-viewer's neutral environment (default 1.05). */
   exposure?: string;
   autoRotate: boolean;
   animations: string[];
   /** Looping animation played on load and after any one-shot animation finishes. */
   rest?: string;
+  /** Colorways the visitor can switch between; the first one is the glb's default material. */
+  variants?: Variant[];
 };
 
-// Camera framing per model. The diorama is a cut-away room, so its orbit stays on the open side.
+// Camera framing per model (values checked in model-viewer by the agents that built each model).
 const VIEWS: Record<string, View> = {
-  diorama: {
-    orbit: "40deg 62deg auto",
-    min: "-10deg 30deg auto",
-    max: "100deg 85deg auto",
-    fov: "22deg",
+  headphones: {
+    orbit: "50deg 78deg 0.6m",
+    min: "auto 25deg 0.32m",
+    max: "auto 105deg 1m",
+    autoRotate: true,
+    animations: ["Explode"],
+    variants: [
+      { name: "Tomato", swatch: "#e8502a" },
+      { name: "Cobalt", swatch: "#2a4fe0" },
+      { name: "Mint", swatch: "#86ddba" },
+    ],
+  },
+  perfume: {
+    orbit: "-30deg 80deg auto",
+    min: "auto 35deg 0.16m",
+    max: "auto 95deg 0.5m",
+    autoRotate: true,
+    animations: [],
+  },
+  armchair: {
+    orbit: "-32deg 72deg auto",
+    min: "auto 25deg auto",
+    max: "auto 88deg auto",
+    autoRotate: true,
+    animations: [],
+  },
+  gameprop: {
+    orbit: "-36deg 73deg 5.3m",
+    min: "auto 25deg 2.4m",
+    max: "auto 92deg 7m",
     autoRotate: false,
     animations: [],
+    rest: "Idle",
   },
   keyboard: {
     stage: "three",
     orbit: "",
     autoRotate: false,
     animations: [],
-  },
-  controller: {
-    // Pulled back so the exploded parts (about 5 cm above the shell) stay in frame.
-    orbit: "25deg 62deg 0.46m",
-    max: "auto auto 0.7m",
-    exposure: "1.35",
-    autoRotate: true,
-    animations: ["Explode"],
   },
   robot: {
     orbit: "20deg 78deg 3.3m",
@@ -86,6 +111,7 @@ export function ModelsShowcase({ copy }: { copy: ModelsCopy }) {
   const [libReady, setLibReady] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [playing, setPlaying] = useState<string | null>(null);
+  const [variant, setVariant] = useState<string | null>(null);
   const reduceMotion = useSyncExternalStore(
     subscribeReducedMotion,
     () => window.matchMedia(REDUCED_MOTION).matches,
@@ -150,7 +176,15 @@ export function ModelsShowcase({ copy }: { copy: ModelsCopy }) {
     if (id === active) return;
     setLoaded(false);
     setPlaying(null);
+    setVariant(null);
     setActive(id);
+  }
+
+  function chooseVariant(name: string) {
+    const mv = viewer.current;
+    if (!mv) return;
+    mv.variantName = name;
+    setVariant(name);
   }
 
   function playAnimation(name: string) {
@@ -159,7 +193,7 @@ export function ModelsShowcase({ copy }: { copy: ModelsCopy }) {
     const loops = name === view.rest;
     mv.animationName = name;
     mv.currentTime = 0;
-    // One-shot clips play once (the controller explodes and reassembles), then return to rest.
+    // One-shot clips play once, then return to the rest loop (if the model has one).
     mv.play(loops ? undefined : { repetitions: 1 });
     setPlaying(name);
   }
@@ -265,6 +299,29 @@ export function ModelsShowcase({ copy }: { copy: ModelsCopy }) {
                     onClick={() => playAnimation(name)}
                   >
                     {copy.animations[name] ?? name}
+                  </button>
+                ))}
+              </div>
+            )}
+            {view.variants && (
+              <div
+                className="vino-stage__variants"
+                role="group"
+                aria-label={copy.colorwaysLabel}
+              >
+                {view.variants.map((entry) => (
+                  <button
+                    key={entry.name}
+                    type="button"
+                    aria-pressed={
+                      (variant ?? view.variants?.[0]?.name) === entry.name
+                    }
+                    disabled={!loaded}
+                    onClick={() => chooseVariant(entry.name)}
+                    style={{ "--swatch": entry.swatch } as CSSProperties}
+                  >
+                    <i aria-hidden="true" />
+                    <span>{copy.colorways[entry.name] ?? entry.name}</span>
                   </button>
                 ))}
               </div>

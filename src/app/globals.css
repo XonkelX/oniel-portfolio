@@ -1621,6 +1621,9 @@ a:focus-visible .external-mark {
   .header-cta {
     display: none;
   }
+  .site-header__actions {
+    margin-left: auto;
+  }
   .mobile-nav,
   .menu-button {
     display: block;

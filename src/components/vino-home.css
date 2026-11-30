@@ -479,8 +479,9 @@ body:has(.mz-hero) .site-header .header-cta {
 .mz-hero + .vino-ads {
   margin-top: -2px;
 }
-/* Light to dark changes use rounded sheets instead of straight cuts. */
-.vino .vino-models {
+/* Light to dark changes use rounded sheets instead of straight cuts.
+   The game UI section is the last dark section before the work list. */
+.vino .vino-gameui {
   border-radius: 0 0 44px 44px;
 }
 .vino-os {
@@ -493,7 +494,7 @@ body:has(.mz-hero) .site-header .header-cta {
   border-radius: 44px 44px 0 0;
 }
 @media (max-width: 700px) {
-  .vino .vino-models {
+  .vino .vino-gameui {
     border-radius: 0 0 28px 28px;
   }
   .vino-os {
