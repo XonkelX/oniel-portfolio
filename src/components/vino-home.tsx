@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { AdsShowcase } from "@/components/ads-showcase";
 import { ExternalLink } from "@/components/external-link";
+import { GameUiShowcase } from "@/components/game-ui-showcase";
 import { HeroCarousel } from "@/components/hero-carousel";
+import { ModelsShowcase } from "@/components/models-showcase";
+import { ReelShowcase } from "@/components/reel-showcase";
 import { WorkList } from "@/components/work-list";
 import {
   homeCopy,
@@ -25,6 +28,12 @@ export function VinoHome({ locale }: { locale: Locale }) {
       <HeroCarousel copy={t.hero} hrefPrefix={`${prefix}/work/`} />
 
       <AdsShowcase copy={t.ads} contactHref={mailto(t.ads.ctaSubject)} />
+
+      <ReelShowcase copy={t.reel} />
+
+      <ModelsShowcase copy={t.models} />
+
+      <GameUiShowcase copy={t.gameUi} />
 
       <section
         className="vino-work"
