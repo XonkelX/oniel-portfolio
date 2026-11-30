@@ -5,7 +5,7 @@ import { ExternalLink } from "@/components/external-link";
 import { GameUiShowcase } from "@/components/game-ui-showcase";
 import { HeroCarousel } from "@/components/hero-carousel";
 import { ModelsShowcase } from "@/components/models-showcase";
-import { ReelShowcase } from "@/components/reel-showcase";
+import { Reel } from "@/components/reel/reel";
 import { WorkList } from "@/components/work-list";
 import {
   homeCopy,
@@ -30,7 +30,7 @@ export function VinoHome({ locale }: { locale: Locale }) {
 
       <AdsShowcase copy={t.ads} contactHref={mailto(t.ads.ctaSubject)} />
 
-      <ReelShowcase copy={t.reel} />
+      <Reel copy={t.reel} skipTo={t.animation.id} />
 
       <AnimationShowcase copy={t.animation} sound={t.ads} />
 
